@@ -1,7 +1,7 @@
 # Python tooling for linting and testing this repo.
 # Install with: pip install -r requirements-dev.txt
 ansible-core>=2.15,<2.20
-ansible-lint>=24.5.0
+ansible-lint>=26.4.0
 yamllint>=1.35.0
 molecule>=24.0.0
 molecule-plugins[docker]>=23.5.0
