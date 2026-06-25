@@ -1,0 +1,25 @@
+---
+# Default variables for the `common` role.
+# Override these in inventory group_vars/host_vars.
+
+common_timezone: "UTC"
+
+# Base packages installed everywhere.
+common_packages:
+  - vim
+  - curl
+  - htop
+  - unzip
+  - ca-certificates
+
+# Admin users to create. Each item:
+#   { name: deploy, groups: ["sudo"], ssh_key: "ssh-ed25519 ..." }
+common_admin_users: []
+
+# --- SSH hardening ---
+common_ssh_permit_root_login: "no"          # "no" | "prohibit-password" | "yes"
+common_ssh_password_authentication: "no"     # "no" | "yes"
+common_ssh_port: 22
+
+# --- Automatic security updates (Debian) ---
+common_enable_unattended_upgrades: true

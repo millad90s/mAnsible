@@ -1,0 +1,66 @@
+---
+# Install the Kubernetes toolchain from the official pkgs.k8s.io repositories.
+
+# --- Debian family ---
+- name: Configure Kubernetes apt repo (Debian)
+  when: ansible_os_family == "Debian"
+  block:
+    - name: Install apt prerequisites
+      ansible.builtin.apt:
+        name: [apt-transport-https, ca-certificates, curl, gpg]
+        state: present
+        update_cache: true
+
+    - name: Create keyring directory
+      ansible.builtin.file:
+        path: /etc/apt/keyrings
+        state: directory
+        mode: "0755"
+
+    - name: Download Kubernetes apt GPG key
+      ansible.builtin.get_url:
+        url: "{{ _k8s_repo_base }}/Release.key"
+        dest: /tmp/kubernetes-release.key
+        mode: "0644"
+
+    - name: Dearmor Kubernetes GPG key
+      ansible.builtin.command:
+        cmd: gpg --dearmor -o /etc/apt/keyrings/kubernetes-apt-keyring.gpg /tmp/kubernetes-release.key
+        creates: /etc/apt/keyrings/kubernetes-apt-keyring.gpg
+
+    - name: Add Kubernetes apt repository
+      ansible.builtin.apt_repository:
+        repo: "deb [signed-by=/etc/apt/keyrings/kubernetes-apt-keyring.gpg] {{ _k8s_repo_base }}/ /"
+        filename: kubernetes
+        state: present
+
+# --- RedHat family ---
+- name: Configure Kubernetes yum repo (RedHat)
+  ansible.builtin.yum_repository:
+    name: kubernetes
+    description: Kubernetes
+    baseurl: "{{ _k8s_rpm_base }}/"
+    gpgcheck: true
+    gpgkey: "{{ _k8s_rpm_base }}/repodata/repomd.xml.key"
+    exclude: "kubelet kubeadm kubectl cri-tools kubernetes-cni"
+  when: ansible_os_family == "RedHat"
+
+- name: Install Kubernetes packages
+  ansible.builtin.package:
+    name: "{{ kubernetes_packages }}"
+    state: present
+    update_cache: true
+    disable_excludes: "{{ 'kubernetes' if ansible_os_family == 'RedHat' else omit }}"
+
+- name: Hold Kubernetes packages at the installed version (Debian)
+  ansible.builtin.dpkg_selections:
+    name: "{{ item }}"
+    selection: hold
+  loop: "{{ kubernetes_packages }}"
+  when: ansible_os_family == "Debian"
+
+- name: Enable kubelet service
+  ansible.builtin.service:
+    name: kubelet
+    enabled: true
+    state: started

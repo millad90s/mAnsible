@@ -1,0 +1,11 @@
+# {{ ansible_managed }}
+# Managed by the `common` role — do not edit by hand.
+Port {{ common_ssh_port }}
+PermitRootLogin {{ common_ssh_permit_root_login }}
+PasswordAuthentication {{ common_ssh_password_authentication }}
+ChallengeResponseAuthentication no
+UsePAM yes
+X11Forwarding no
+MaxAuthTries 4
+ClientAliveInterval 300
+ClientAliveCountMax 2

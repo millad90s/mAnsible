@@ -1,0 +1,21 @@
+---
+# Convenience play to converge just the web tier.
+# Usage: ansible-playbook playbooks/webserver.yml
+- name: Web servers — baseline + nginx/apache
+  hosts: webservers
+  become: true
+  roles:
+    - role: common
+    - role: firewall
+
+- name: Configure nginx servers
+  hosts: nginx_servers
+  become: true
+  roles:
+    - role: nginx
+
+- name: Configure apache servers
+  hosts: apache_servers
+  become: true
+  roles:
+    - role: apache

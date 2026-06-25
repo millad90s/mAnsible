@@ -1,0 +1,30 @@
+---
+# Default variables for the `nginx` role.
+
+nginx_package_state: present
+nginx_service_enabled: true
+
+# Global tuning rendered into nginx.conf.
+nginx_worker_processes: "auto"
+nginx_worker_connections: 1024
+nginx_keepalive_timeout: 65
+nginx_gzip: true
+nginx_server_tokens: "off"
+
+# Virtual hosts. Each item:
+#   name: portfolio
+#   server_name: example.com www.example.com
+#   listen: 80
+#   root: /var/www/portfolio
+#   index: index.html
+#   default_server: true
+nginx_vhosts:
+  - name: portfolio
+    server_name: "_"
+    listen: 80
+    root: /var/www/portfolio
+    index: index.html
+    default_server: true
+
+# Deploy a sample landing page so the role is demonstrable out of the box.
+nginx_deploy_sample_site: true

@@ -1,0 +1,16 @@
+---
+_apache_pkg:
+  Debian: apache2
+  RedHat: httpd
+
+_apache_service:
+  Debian: apache2
+  RedHat: httpd
+
+_apache_vhost_dir:
+  Debian: /etc/apache2/sites-available
+  RedHat: /etc/httpd/conf.d
+
+_apache_user:
+  Debian: www-data
+  RedHat: apache

@@ -1,0 +1,23 @@
+---
+# Default variables for the `apache` role.
+
+apache_package_state: present
+apache_service_enabled: true
+
+apache_listen_port: 80
+apache_server_tokens: "Prod"
+apache_server_signature: "Off"
+
+# Apache modules to enable (Debian a2enmod names).
+apache_modules:
+  - headers
+  - rewrite
+
+# Virtual hosts.
+apache_vhosts:
+  - name: portfolio
+    server_name: "localhost"
+    listen: 80
+    document_root: /var/www/portfolio
+
+apache_deploy_sample_site: true

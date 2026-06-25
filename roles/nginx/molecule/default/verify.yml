@@ -1,0 +1,26 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+  tasks:
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Assert nginx is running
+      ansible.builtin.assert:
+        that:
+          - "'nginx.service' in services"
+          - services['nginx.service'].state == 'running'
+        fail_msg: "nginx is not running"
+
+    - name: Check the health endpoint responds
+      ansible.builtin.uri:
+        url: http://localhost/healthz
+        return_content: true
+      register: health
+
+    - name: Assert health endpoint returns ok
+      ansible.builtin.assert:
+        that:
+          - health.status == 200
+          - "'ok' in health.content"

@@ -1,0 +1,37 @@
+---
+# Master playbook — converges every host to its desired state.
+# Usage:
+#   ansible-playbook playbooks/site.yml
+#   ansible-playbook playbooks/site.yml --limit nginx_servers --tags nginx
+
+- name: Baseline configuration for all hosts
+  hosts: all
+  become: true
+  roles:
+    - role: common
+      tags: [common, baseline]
+    - role: firewall
+      tags: [firewall, security]
+    - role: node_exporter
+      tags: [monitoring]
+
+- name: Configure nginx web servers
+  hosts: nginx_servers
+  become: true
+  roles:
+    - role: nginx
+      tags: [nginx, web]
+
+- name: Configure apache web servers
+  hosts: apache_servers
+  become: true
+  roles:
+    - role: apache
+      tags: [apache, web]
+
+- name: Configure docker hosts
+  hosts: docker_hosts
+  become: true
+  roles:
+    - role: docker
+      tags: [docker]

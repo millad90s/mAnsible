@@ -1,0 +1,19 @@
+---
+galaxy_info:
+  role_name: common
+  author: Milad Saedi
+  description: OS baseline — timezone, packages, admin users, and SSH hardening.
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions: ["focal", "jammy", "noble"]
+    - name: Debian
+      versions: ["bullseye", "bookworm"]
+    - name: EL
+      versions: ["8", "9"]
+  galaxy_tags:
+    - baseline
+    - hardening
+    - security
+dependencies: []

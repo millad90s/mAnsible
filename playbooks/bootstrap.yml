@@ -1,0 +1,19 @@
+---
+# First-contact playbook for a freshly provisioned host.
+# Ensures Python is present (for minimal cloud images) before any modules run.
+# Usage:
+#   ansible-playbook playbooks/bootstrap.yml -u root -k
+- name: Bootstrap freshly provisioned hosts
+  hosts: all
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Ensure Python is installed (raw, pre-facts)
+      ansible.builtin.raw: >
+        test -e /usr/bin/python3 || test -e /usr/bin/python ||
+        (apt-get update && apt-get install -y python3) ||
+        (dnf install -y python3) || (yum install -y python3)
+      changed_when: false
+
+    - name: Gather facts now that Python exists
+      ansible.builtin.setup:

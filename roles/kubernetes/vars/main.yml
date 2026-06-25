@@ -1,0 +1,8 @@
+---
+kubernetes_packages:
+  - kubelet
+  - kubeadm
+  - kubectl
+
+_k8s_repo_base: "https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version }}/deb"
+_k8s_rpm_base: "https://pkgs.k8s.io/core:/stable:/v{{ kubernetes_version }}/rpm"

@@ -1,0 +1,39 @@
+---
+# Install and configure containerd as the CRI runtime for kubelet.
+
+- name: Install containerd (Debian)
+  ansible.builtin.apt:
+    name: containerd
+    state: present
+    update_cache: true
+  when: ansible_os_family == "Debian"
+
+- name: Install containerd (RedHat)
+  ansible.builtin.package:
+    name: containerd.io
+    state: present
+  when: ansible_os_family == "RedHat"
+
+- name: Ensure containerd config directory exists
+  ansible.builtin.file:
+    path: /etc/containerd
+    state: directory
+    mode: "0755"
+
+- name: Generate default containerd configuration
+  ansible.builtin.shell: containerd config default > /etc/containerd/config.toml
+  args:
+    creates: /etc/containerd/config.toml
+
+- name: Use the systemd cgroup driver (required by kubelet)
+  ansible.builtin.replace:
+    path: /etc/containerd/config.toml
+    regexp: 'SystemdCgroup = false'
+    replace: 'SystemdCgroup = true'
+  notify: Restart containerd
+
+- name: Ensure containerd is running and enabled
+  ansible.builtin.service:
+    name: containerd
+    state: started
+    enabled: true

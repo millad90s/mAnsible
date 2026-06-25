@@ -1,0 +1,35 @@
+---
+- name: Install firewalld
+  ansible.builtin.package:
+    name: firewalld
+    state: present
+
+- name: Ensure firewalld is running and enabled
+  ansible.builtin.service:
+    name: firewalld
+    state: started
+    enabled: true
+
+- name: Set default zone target based on incoming policy
+  ansible.posix.firewalld:
+    zone: public
+    target: "{{ 'DROP' if firewall_default_incoming == 'deny' else 'default' }}"
+    permanent: true
+    state: enabled
+  notify: Reload firewalld
+
+- name: Allow TCP ports
+  ansible.posix.firewalld:
+    port: "{{ item }}/tcp"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ firewall_allowed_tcp_ports }}"
+
+- name: Allow UDP ports
+  ansible.posix.firewalld:
+    port: "{{ item }}/udp"
+    permanent: true
+    immediate: true
+    state: enabled
+  loop: "{{ firewall_allowed_udp_ports }}"

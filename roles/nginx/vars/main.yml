@@ -1,0 +1,14 @@
+---
+# OS-family-specific facts (not meant to be overridden by users).
+_nginx_pkg:
+  Debian: nginx
+  RedHat: nginx
+
+_nginx_conf_dir:
+  Debian: /etc/nginx
+  RedHat: /etc/nginx
+
+# Debian uses sites-available/sites-enabled; RHEL uses conf.d.
+_nginx_vhost_dir:
+  Debian: /etc/nginx/sites-available
+  RedHat: /etc/nginx/conf.d

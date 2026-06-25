@@ -1,0 +1,20 @@
+# {{ ansible_managed }} — vhost: {{ item.name }}
+<VirtualHost *:{{ item.listen | default(apache_listen_port) }}>
+    ServerName {{ item.server_name | default('localhost') }}
+    DocumentRoot {{ item.document_root }}
+
+    ServerTokens {{ apache_server_tokens }}
+    ServerSignature {{ apache_server_signature }}
+
+    <Directory {{ item.document_root }}>
+        Options -Indexes +FollowSymLinks
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+
+    ErrorLog ${APACHE_LOG_DIR}/{{ item.name }}-error.log
+    CustomLog ${APACHE_LOG_DIR}/{{ item.name }}-access.log combined
+</VirtualHost>

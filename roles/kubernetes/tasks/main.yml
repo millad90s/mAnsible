@@ -1,0 +1,18 @@
+---
+# kubernetes: prerequisites -> container runtime -> kube tooling -> optional init.
+
+- name: Apply node prerequisites (swap, kernel modules, sysctl)
+  ansible.builtin.import_tasks: prerequisites.yml
+
+- name: Install containerd runtime
+  ansible.builtin.import_tasks: containerd.yml
+  when: kubernetes_install_containerd | bool
+
+- name: Install kubeadm/kubelet/kubectl
+  ansible.builtin.import_tasks: install.yml
+
+- name: Bootstrap control plane
+  ansible.builtin.import_tasks: control_plane.yml
+  when:
+    - kubernetes_node_role == "control_plane"
+    - kubernetes_init_cluster | bool

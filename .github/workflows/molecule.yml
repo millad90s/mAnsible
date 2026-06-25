@@ -1,0 +1,55 @@
+---
+name: Molecule
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: molecule-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  molecule:
+    name: ${{ matrix.role }} on ${{ matrix.distro.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        role: [common, nginx]
+        distro:
+          - name: ubuntu2204
+            image: geerlingguy/docker-ubuntu2204-ansible:latest
+          - name: debian12
+            image: geerlingguy/docker-debian12-ansible:latest
+          - name: rockylinux9
+            image: geerlingguy/docker-rockylinux9-ansible:latest
+    steps:
+      - name: Check out the codebase
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Molecule + Docker driver
+        run: pip install -r requirements-dev.txt
+
+      - name: Install Galaxy collections
+        run: ansible-galaxy collection install -r requirements.yml
+
+      - name: Run Molecule (create → converge → idempotence → verify → destroy)
+        working-directory: roles/${{ matrix.role }}
+        env:
+          MOLECULE_DISTRO: ${{ matrix.distro.image }}
+          MOLECULE_DISTRO_NAME: ${{ matrix.distro.name }}
+          PY_COLORS: "1"
+          ANSIBLE_FORCE_COLOR: "1"
+        run: molecule test

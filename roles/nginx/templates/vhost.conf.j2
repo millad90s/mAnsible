@@ -1,0 +1,24 @@
+# {{ ansible_managed }} — vhost: {{ item.name }}
+server {
+    listen {{ item.listen | default(80) }}{{ ' default_server' if item.default_server | default(false) else '' }};
+    server_name {{ item.server_name | default('_') }};
+
+    root {{ item.root }};
+    index {{ item.index | default('index.html') }};
+
+    # Basic security headers
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+
+    # Lightweight health endpoint for load balancers / Terraform health checks.
+    location = /healthz {
+        access_log off;
+        add_header Content-Type text/plain;
+        return 200 "ok\n";
+    }
+}

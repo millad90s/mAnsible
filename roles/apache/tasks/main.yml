@@ -1,0 +1,74 @@
+---
+# apache: install, enable modules, and manage virtual hosts (Debian + RHEL).
+
+- name: Install apache
+  ansible.builtin.package:
+    name: "{{ _apache_pkg[ansible_os_family] }}"
+    state: "{{ apache_package_state }}"
+
+- name: Enable apache modules (Debian)
+  community.general.apache2_module:
+    name: "{{ item }}"
+    state: present
+  loop: "{{ apache_modules }}"
+  when: ansible_os_family == "Debian"
+  notify: Restart apache
+
+- name: Create document roots
+  ansible.builtin.file:
+    path: "{{ item.document_root }}"
+    state: directory
+    owner: "{{ _apache_user[ansible_os_family] }}"
+    mode: "0755"
+  loop: "{{ apache_vhosts }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Deploy virtual host configurations
+  ansible.builtin.template:
+    src: vhost.conf.j2
+    dest: "{{ _apache_vhost_dir[ansible_os_family] }}/{{ item.name }}.conf"
+    mode: "0644"
+  loop: "{{ apache_vhosts }}"
+  loop_control:
+    label: "{{ item.name }}"
+  notify: Restart apache
+
+- name: Enable virtual hosts (Debian a2ensite)
+  ansible.builtin.command:
+    cmd: "a2ensite {{ item.name }}.conf"
+    creates: "/etc/apache2/sites-enabled/{{ item.name }}.conf"
+  loop: "{{ apache_vhosts }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: ansible_os_family == "Debian"
+  notify: Restart apache
+
+- name: Disable the default Debian site
+  ansible.builtin.command:
+    cmd: a2dissite 000-default.conf
+    removes: /etc/apache2/sites-enabled/000-default.conf
+  when: ansible_os_family == "Debian"
+  notify: Restart apache
+
+- name: Deploy sample landing page
+  ansible.builtin.copy:
+    dest: "{{ item.document_root }}/index.html"
+    content: |
+      <!DOCTYPE html>
+      <html><head><meta charset="utf-8"><title>{{ item.name }}</title></head>
+      <body style="font-family:system-ui;text-align:center;margin-top:4rem">
+        <h1>🪶 {{ item.name | title }}</h1>
+        <p>Served by Apache on {{ ansible_hostname }} — provisioned with Ansible.</p>
+      </body></html>
+    mode: "0644"
+  loop: "{{ apache_vhosts }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: apache_deploy_sample_site | bool
+
+- name: Ensure apache is running and enabled
+  ansible.builtin.service:
+    name: "{{ _apache_service[ansible_os_family] }}"
+    state: started
+    enabled: "{{ apache_service_enabled }}"

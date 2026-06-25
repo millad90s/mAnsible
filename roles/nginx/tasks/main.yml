@@ -1,0 +1,78 @@
+---
+# nginx: install, configure global settings, and manage virtual hosts.
+
+- name: Install nginx
+  ansible.builtin.package:
+    name: "{{ _nginx_pkg[ansible_os_family] }}"
+    state: "{{ nginx_package_state }}"
+
+- name: Ensure nginx configuration directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - "{{ _nginx_vhost_dir[ansible_os_family] }}"
+    - "{{ _nginx_conf_dir[ansible_os_family] }}/sites-enabled"
+  when: ansible_os_family == "Debian"
+
+- name: Deploy main nginx.conf
+  ansible.builtin.template:
+    src: nginx.conf.j2
+    dest: "{{ _nginx_conf_dir[ansible_os_family] }}/nginx.conf"
+    mode: "0644"
+    validate: "nginx -t -c %s"
+  notify: Reload nginx
+
+- name: Create document roots for vhosts
+  ansible.builtin.file:
+    path: "{{ item.root }}"
+    state: directory
+    mode: "0755"
+  loop: "{{ nginx_vhosts }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Deploy virtual host configurations
+  ansible.builtin.template:
+    src: vhost.conf.j2
+    dest: "{{ _nginx_vhost_dir[ansible_os_family] }}/{{ item.name }}.conf"
+    mode: "0644"
+  loop: "{{ nginx_vhosts }}"
+  loop_control:
+    label: "{{ item.name }}"
+  notify: Reload nginx
+
+- name: Enable virtual hosts (Debian sites-enabled symlink)
+  ansible.builtin.file:
+    src: "{{ _nginx_vhost_dir['Debian'] }}/{{ item.name }}.conf"
+    dest: "/etc/nginx/sites-enabled/{{ item.name }}.conf"
+    state: link
+  loop: "{{ nginx_vhosts }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: ansible_os_family == "Debian"
+  notify: Reload nginx
+
+- name: Remove default Debian vhost
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  when: ansible_os_family == "Debian"
+  notify: Reload nginx
+
+- name: Deploy sample landing page
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "{{ item.root }}/index.html"
+    mode: "0644"
+  loop: "{{ nginx_vhosts }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: nginx_deploy_sample_site | bool
+
+- name: Ensure nginx is running and enabled
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: "{{ nginx_service_enabled }}"

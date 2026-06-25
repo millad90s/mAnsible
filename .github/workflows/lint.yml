@@ -1,0 +1,50 @@
+---
+name: Lint
+
+"on":
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: yamllint + ansible-lint + syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the codebase
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install tooling
+        run: pip install -r requirements-dev.txt
+
+      - name: Install Galaxy collections
+        run: ansible-galaxy collection install -r requirements.yml
+
+      - name: yamllint
+        run: yamllint -c .yamllint .
+
+      - name: ansible-lint
+        run: ansible-lint
+
+      - name: Syntax-check playbooks
+        run: |
+          for pb in playbooks/*.yml; do
+            echo "::group::$pb"
+            ansible-playbook --syntax-check "$pb" \
+              -i inventories/staging/hosts.yml
+            echo "::endgroup::"
+          done

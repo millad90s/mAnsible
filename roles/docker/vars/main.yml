@@ -1,0 +1,16 @@
+---
+docker_prereqs:
+  Debian:
+    - apt-transport-https
+    - ca-certificates
+    - curl
+    - gnupg
+  RedHat:
+    - yum-utils
+    - ca-certificates
+
+# Map Ansible architecture facts to Docker repo arch strings.
+docker_arch: >-
+  {{ 'amd64' if ansible_architecture == 'x86_64'
+     else 'arm64' if ansible_architecture in ['aarch64', 'arm64']
+     else ansible_architecture }}

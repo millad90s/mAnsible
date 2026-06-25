@@ -1,0 +1,22 @@
+---
+galaxy_info:
+  role_name: kubernetes
+  author: Milad Saedi
+  description: >-
+    Install the kubeadm/kubelet/kubectl toolchain with a containerd runtime,
+    apply node prerequisites, and optionally bootstrap a control plane + CNI.
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions: ["focal", "jammy", "noble"]
+    - name: Debian
+      versions: ["bullseye", "bookworm"]
+    - name: EL
+      versions: ["8", "9"]
+  galaxy_tags:
+    - kubernetes
+    - k8s
+    - kubeadm
+    - containers
+dependencies: []

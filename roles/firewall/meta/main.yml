@@ -1,0 +1,19 @@
+---
+galaxy_info:
+  role_name: firewall
+  author: Milad Saedi
+  description: Host firewall management — UFW on Debian, firewalld on RHEL.
+  license: MIT
+  min_ansible_version: "2.15"
+  platforms:
+    - name: Ubuntu
+      versions: ["focal", "jammy", "noble"]
+    - name: Debian
+      versions: ["bullseye", "bookworm"]
+    - name: EL
+      versions: ["8", "9"]
+  galaxy_tags:
+    - firewall
+    - security
+    - ufw
+dependencies: []

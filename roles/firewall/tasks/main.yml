@@ -1,0 +1,10 @@
+---
+# firewall: configure host firewall — UFW on Debian, firewalld on RHEL.
+
+- name: Configure UFW (Debian family)
+  ansible.builtin.include_tasks: ufw.yml
+  when: ansible_os_family == "Debian"
+
+- name: Configure firewalld (RedHat family)
+  ansible.builtin.include_tasks: firewalld.yml
+  when: ansible_os_family == "RedHat"

@@ -1,0 +1,27 @@
+# Ansible
+*.retry
+collections/
+roles/galaxy/
+.vault_pass
+vault_pass.txt
+*.vault
+
+# Python / tooling
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.molecule/
+
+# Editor / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Secrets — never commit real ones
+*.pem
+*.key
+!roles/**/files/*.key.j2
+secrets.yml

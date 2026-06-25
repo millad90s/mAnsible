@@ -1,0 +1,12 @@
+---
+# Default variables for the `node_exporter` role (Prometheus metrics).
+
+node_exporter_version: "1.8.2"
+node_exporter_arch: >-
+  {{ 'amd64' if ansible_architecture == 'x86_64'
+     else 'arm64' if ansible_architecture in ['aarch64', 'arm64']
+     else ansible_architecture }}
+
+node_exporter_user: node_exporter
+node_exporter_listen_address: "0.0.0.0:9100"
+node_exporter_install_dir: /usr/local/bin

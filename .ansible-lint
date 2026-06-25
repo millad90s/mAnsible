@@ -1,0 +1,18 @@
+---
+profile: production
+
+exclude_paths:
+  - collections/
+  - .venv/
+  - .github/
+  - molecule/
+
+# Treat these as warnings rather than hard failures.
+warn_list:
+  - experimental
+  - yaml[line-length]
+
+skip_list:
+  - var-naming[no-role-prefix]   # we keep some shared/global vars intentionally
+
+use_default_rules: true

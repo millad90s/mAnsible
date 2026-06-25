@@ -1,0 +1,29 @@
+---
+# Global variables applied to every host in production.
+env: production
+
+# --- common role ---
+common_timezone: "UTC"
+common_packages:
+  - vim
+  - curl
+  - htop
+  - unzip
+  - ca-certificates
+common_admin_users:
+  - name: deploy
+    groups: ["sudo"]
+    # Replace with your real public key (or render via Terraform).
+    ssh_key: "ssh-ed25519 AAAAEXAMPLEKEYREPLACEME deploy@portfolio"
+
+# --- hardening ---
+common_ssh_permit_root_login: "no"
+common_ssh_password_authentication: "no"
+common_enable_unattended_upgrades: true
+
+# --- firewall role ---
+firewall_default_incoming: deny
+firewall_allowed_tcp_ports:
+  - 22
+  - 80
+  - 443

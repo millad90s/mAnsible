@@ -1,0 +1,73 @@
+---
+# Bootstrap a single control-plane node with kubeadm and install a CNI.
+# Worker nodes join using the command printed at the end (see README).
+
+- name: Check whether the cluster is already initialized
+  ansible.builtin.stat:
+    path: /etc/kubernetes/admin.conf
+  register: _kubeadm_admin_conf
+
+- name: Initialize the Kubernetes control plane
+  ansible.builtin.command:
+    cmd: >-
+      kubeadm init
+      --pod-network-cidr={{ kubernetes_pod_network_cidr }}
+      --service-cidr={{ kubernetes_service_cidr }}
+      {% if kubernetes_apiserver_advertise_address | length > 0 %}
+      --apiserver-advertise-address={{ kubernetes_apiserver_advertise_address }}
+      {% endif %}
+  register: _kubeadm_init
+  when: not _kubeadm_admin_conf.stat.exists
+  changed_when: _kubeadm_init.rc == 0
+
+- name: Create kubeconfig directory for the deploy user
+  ansible.builtin.file:
+    path: "/root/.kube"
+    state: directory
+    mode: "0700"
+
+- name: Install cluster admin kubeconfig
+  ansible.builtin.copy:
+    src: /etc/kubernetes/admin.conf
+    dest: /root/.kube/config
+    remote_src: true
+    mode: "0600"
+
+- name: Install Flannel CNI
+  ansible.builtin.command:
+    cmd: "kubectl apply -f {{ kubernetes_flannel_manifest_url }}"
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: _cni_flannel
+  changed_when: "'created' in _cni_flannel.stdout"
+  when: kubernetes_cni == "flannel"
+
+- name: Install Calico CNI
+  ansible.builtin.command:
+    cmd: "kubectl apply -f {{ kubernetes_calico_manifest_url }}"
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: _cni_calico
+  changed_when: "'created' in _cni_calico.stdout"
+  when: kubernetes_cni == "calico"
+
+- name: Allow workloads on the control plane (single-node clusters)
+  ansible.builtin.command:
+    cmd: kubectl taint nodes --all node-role.kubernetes.io/control-plane- --overwrite
+  environment:
+    KUBECONFIG: /etc/kubernetes/admin.conf
+  register: _untaint
+  changed_when: "'untainted' in _untaint.stdout"
+  failed_when:
+    - _untaint.rc != 0
+    - "'not found' not in _untaint.stderr"
+  when: kubernetes_remove_control_plane_taint | bool
+
+- name: Generate a worker join command
+  ansible.builtin.command: kubeadm token create --print-join-command
+  register: _kubeadm_join
+  changed_when: false
+
+- name: Show the join command for worker nodes
+  ansible.builtin.debug:
+    msg: "Join workers with: {{ _kubeadm_join.stdout }}"

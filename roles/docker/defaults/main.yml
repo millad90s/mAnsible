@@ -1,0 +1,23 @@
+---
+# Default variables for the `docker` role.
+
+docker_edition: ce
+docker_packages:
+  - docker-ce
+  - docker-ce-cli
+  - containerd.io
+  - docker-buildx-plugin
+  - docker-compose-plugin
+
+docker_service_enabled: true
+
+# Users to add to the docker group (rootless-ish convenience).
+docker_users: []
+
+# Daemon configuration written to /etc/docker/daemon.json.
+docker_daemon_options:
+  log-driver: json-file
+  log-opts:
+    max-size: "10m"
+    max-file: "3"
+  storage-driver: overlay2

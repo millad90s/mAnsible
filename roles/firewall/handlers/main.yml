@@ -1,0 +1,4 @@
+---
+- name: Reload firewalld
+  ansible.posix.firewalld:
+    state: reloaded

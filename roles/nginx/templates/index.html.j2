@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ item.name | title }} — provisioned by Ansible</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0d1117; color: #e6edf3;
+           display: grid; place-items: center; height: 100vh; margin: 0; }
+    .card { text-align: center; padding: 2rem 3rem; border: 1px solid #30363d;
+            border-radius: 12px; background: #161b22; }
+    h1 { margin: 0 0 .5rem; } code { color: #58a6ff; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🚀 {{ item.name | title }}</h1>
+    <p>Served by <code>nginx</code> on <code>{{ ansible_hostname }}</code></p>
+    <p>Provisioned with Ansible · {{ env | default('dev') }}</p>
+  </div>
+</body>
+</html>

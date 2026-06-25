@@ -1,0 +1,13 @@
+---
+# Default variables for the `firewall` role.
+
+firewall_default_incoming: deny     # deny | allow
+firewall_default_outgoing: allow
+
+# Ports opened to the world.
+firewall_allowed_tcp_ports:
+  - 22
+  - 80
+  - 443
+
+firewall_allowed_udp_ports: []

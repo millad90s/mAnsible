@@ -1,0 +1,23 @@
+---
+# Global variables applied to every host in staging.
+env: staging
+
+common_timezone: "UTC"
+common_packages:
+  - vim
+  - curl
+  - htop
+common_admin_users:
+  - name: deploy
+    groups: ["sudo"]
+    ssh_key: "ssh-ed25519 AAAAEXAMPLEKEYREPLACEME deploy@portfolio"
+
+common_ssh_permit_root_login: "no"
+common_ssh_password_authentication: "no"
+common_enable_unattended_upgrades: false
+
+firewall_default_incoming: deny
+firewall_allowed_tcp_ports:
+  - 22
+  - 80
+  - 443

@@ -1,0 +1,33 @@
+---
+# Stand up a kubeadm cluster: control plane first, then workers join.
+# Usage:
+#   ansible-playbook playbooks/kubernetes.yml
+#
+# After the control plane converges, grab the join command from its output
+# (or run `kubeadm token create --print-join-command` on it) for manual joins.
+
+- name: Baseline for all Kubernetes nodes
+  hosts: k8s_cluster
+  become: true
+  roles:
+    - role: common
+      tags: [common]
+
+- name: Configure Kubernetes control plane
+  hosts: k8s_control_plane
+  become: true
+  roles:
+    - role: kubernetes
+      vars:
+        kubernetes_node_role: control_plane
+        kubernetes_init_cluster: true
+      tags: [kubernetes, control-plane]
+
+- name: Configure Kubernetes workers
+  hosts: k8s_workers
+  become: true
+  roles:
+    - role: kubernetes
+      vars:
+        kubernetes_node_role: worker
+      tags: [kubernetes, worker]
